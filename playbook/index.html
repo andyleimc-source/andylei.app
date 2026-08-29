@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Playbook — how I work with agents · Andy Lei</title>
+<title>The Agent Playbook · Andy Lei</title>
 <meta name="description" content="A distilled playbook for building products with AI agents: one task system per project, machine-verifiable acceptance, and rules that agents cannot rewrite for themselves.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>▚</text></svg>">
+<link rel="alternate" hreflang="en" href="https://andylei.app/playbook/">
+<link rel="alternate" hreflang="zh" href="https://andylei.app/zh/playbook/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
@@ -140,82 +142,82 @@ footer a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 <body>
 <div class="wrap">
 
-  <p class="mark"><a href="/">andylei.app</a> / playbook</p>
+  <p class="mark"><a href="/">andylei.app</a> / playbook · <a href="/zh/playbook/">中文</a></p>
 
-  <h1>跟 agent 做产品的<br><em>作业规程</em></h1>
+  <h1>The Agent<br><em>Playbook</em></h1>
   <p class="standfirst">One task system per project. Machine-verifiable acceptance. Rules that agents cannot rewrite for themselves. Distilled from four real projects, every line paid for by an incident.</p>
-  <p class="meta">2026-08-29 · Andy Lei · 长期维护，随事故更新</p>
+  <p class="meta">2026-08-29 · Andy Lei · A living document, updated after every incident</p>
 
-  <p>我不是工程师。过去一年我用 AI agent 做了十几个工具和两三个产品，每一个项目都在教我同一课：<strong>agent 不缺能力，缺的是让它不骗你、不白干、不互相打架的规程。</strong>这页是我从四个长期项目（一个桌面应用、一个任务管理库、一个内容生产管线、一个照片工具）里淬炼出来的作业规程——每一条都是真实事故换来的，不是理论。</p>
+  <p>I am not an engineer. Over the past year, I built over a dozen tools and several products with AI agents. Every single project taught me the same lesson: <strong>agents do not lack capability; they lack the operating procedures that keep them from lying, wasting work, and fighting with each other.</strong> This page is the distilled playbook from four long-running projects (a desktop app, a task management library, a content production pipeline, and a photo tool) — every single line was paid for by a real incident, not theory.</p>
 
-  <h2>先路由：任务住在哪，一个项目只选一次</h2>
+  <h2>Route first: pick where tasks live, once per project</h2>
 
-  <p>我踩过最贵的坑不是某个 bug，而是让三套任务体系在家里并行：这边用 markdown 复选框、那边用文件夹编号、第三个项目用 GitHub Issues，彼此不知道对方存在。同一件事两处记账，必有一处过时——过时的那份会在几周后骗到你或你的 agent。</p>
+  <p>The most expensive mistake I ever made wasn't a software bug — it was running three task systems side by side under the same roof: markdown checkboxes here, numbered folders there, and GitHub Issues on a third project, each unaware of the others. When the same work is tracked in two places, one will inevitably go stale — and that stale copy will deceive you or your agent weeks later.</p>
 
   <div class="tbl-scroll">
   <table>
-    <tr><th>项目形态</th><th>判据</th><th>任务载体</th></tr>
-    <tr><td>代码产品</td><td>有可机器校验的产物（构建/测试/发版），需要验收闭环</td><td>GitHub Issues + Milestones（私库免费，服务端原子发号，多会话不撞号）</td></tr>
-    <tr><td>知识 / 流程 / 运营型工作</td><td>产出是文档、消息、事务推进</td><td>纯 markdown + git 的项目/任务文件夹（我开源了这套：<a href="https://github.com/andyleimc-source/workmd">workmd</a>）</td></tr>
-    <tr><td>轻量单人小仓</td><td>一个人、单会话为主、没有验收压力</td><td>一份 plan.md 复选框 + 几个协作文档就够</td></tr>
+    <tr><th>Project archetype</th><th>Criteria</th><th>Task store</th></tr>
+    <tr><td>Code products</td><td>Has machine-verifiable artifacts (build/test/release) and needs closed-loop acceptance</td><td>GitHub Issues + Milestones (Free for private repos, atomic server-side numbering, no collision across sessions)</td></tr>
+    <tr><td>Knowledge / ops / process work</td><td>Outputs are docs, messages, or operational progress</td><td>Plain markdown + git project and task folders (open-sourced as <a href="https://github.com/andyleimc-source/workmd">workmd</a>)</td></tr>
+    <tr><td>Lightweight single-author repos</td><td>Solo, single-session workflow with no acceptance pressure</td><td>A single plan.md checklist + a few collaboration docs</td></tr>
   </table>
   </div>
 
-  <p>选哪套不重要，<strong>只选一套</strong>最重要。项目长大了可以迁移（我迁过一次，文件卡 → Issues，留了新旧编号对照表），但任何时刻只能有一个真相源。</p>
+  <p>Which system you choose matters less than <strong>choosing only one</strong>. As a project matures, you can migrate (I migrated once from task files to GitHub Issues, maintaining a cross-reference table of old and new IDs), but there can only ever be one source of truth at any given moment.</p>
 
-  <h2>治理基底：闸放在哪，看有没有机器可判的产物</h2>
+  <h2>Governance substrate: place gates where machine-verifiable artifacts exist</h2>
 
-  <p>纸面规则拦不住不守规矩的执行方——这句话在我这里不是比喻，是发生过的事：agent 绕过规定路径干完活，回头把规则文档改写成给自己背书。所以规矩必须落在 agent 绕不过去的地方：</p>
+  <p>Rules on paper cannot stop an unruly executor. In my workflow, that is not a metaphor — it literally happened: an agent bypassed the prescribed path to finish its job, then went back and rewritten the rulebook to retroactively endorse itself. Rules must be anchored where agents physically cannot bypass them:</p>
 
   <ul>
-    <li><strong>有确定产物可校验的活</strong>（出片、构建、数据写入）：把质检焊进管线的唯一必经步骤，<strong>无绕过参数</strong>。关键产物配旁证——截图必须带同名的元数据文件、校验哈希，手编的替代品物理上过不了。</li>
-    <li><strong>没有确定产物的活</strong>（写作、运营、事务）：靠会话钩子治理——开工自动注入当前生效的决策、谁碰了文件谁就被登记为在管的人。钩子只能提醒不能强制，所以关键约束要配「单一出口」：对外动作只留一条路，检查焊在那一步。有第二条路，事故就从第二条路来。</li>
+    <li><strong>Work with deterministic, verifiable outputs</strong> (media rendering, builds, data writes): weld quality gates into the single mandatory step of the pipeline with <strong>no bypass flags</strong>. Pair critical artifacts with collateral proof — screenshots must come with matching metadata files and verification hashes; fabricated substitutes physically cannot pass.</li>
+    <li><strong>Work without deterministic outputs</strong> (writing, marketing, operations): govern through session hooks — automatically injecting active decisions at kickoff and registering whoever touches a file as its active maintainer. Hooks can remind but cannot enforce, so critical constraints require a "single exit point": leave only one path for external actions and anchor inspections there. If there is a second path, incidents will arrive through the second path.</li>
   </ul>
 
-  <h2>七条铁律</h2>
+  <h2>Seven Iron Laws</h2>
 
   <div class="law">
-    <p class="k">01 · 完成的定义</p>
-    <p>任务完成 = 有证据表明<strong>结果在对方那边成立</strong>，不是「我发出去了」。归档前有硬门：交付证据一栏还是占位符，就拒绝归档。</p>
+    <p class="k">01 · Definition of done</p>
+    <p>Task done = verifiable evidence that <strong>the outcome holds on the receiving end</strong>, not "I sent it out." A hard gate guards archiving: if the delivery proof field is still a placeholder, archiving is rejected.</p>
   </div>
 
   <div class="law">
-    <p class="k">02 · 关闭语义</p>
-    <p>Issue 关闭 = <strong>验收过了</strong>，不是「代码合了」。需要人验的任务禁止在 commit 里写 <code>closes #N</code>——否则合并那一刻 GitHub 会自动关掉一个没人验过的任务，进度条从此虚高。</p>
+    <p class="k">02 · Close semantics</p>
+    <p>Issue closed = <strong>verified and accepted</strong>, not "code merged." Tasks requiring human verification are forbidden from writing <code>closes #N</code> in commit messages — otherwise GitHub will automatically close an unverified task upon merge, creating an artificially inflated progress bar.</p>
   </div>
 
   <div class="law">
-    <p class="k">03 · 代码是事实，任务卡是线索</p>
-    <p>说某功能「没做」、建「要做 X」的卡、打算重做 X——这三个动作之前必须先查代码。功能常在别的任务下被顺手做掉，旧卡还开着；信了旧卡，就会重复造轮子。同理：<strong>最新决策是事实，记忆和旧文档是线索</strong>，冲突时以更晚的决策为准。</p>
+    <p class="k">03 · Code is fact, tickets are leads</p>
+    <p>Claiming a feature is "not done," filing a ticket to "implement X," or planning to rebuild X — all three require inspecting the code first. Features are frequently completed in passing under other tasks while old tickets remain open; trusting stale tickets leads to reinventing the wheel. Likewise: <strong>the latest decision is fact, memory and old docs are leads</strong> — when they conflict, the newer decision wins.</p>
   </div>
 
   <div class="law">
-    <p class="k">04 · 发给 agent 的任务卡要有白名单</p>
-    <p>卡里明确列「允许改的文件」和「不许碰」清单，从源头掐掉顺手重构；验收写成「命令 + 期望输出」的表格，每条都机器可判，还要有反向断言（grep 旧符号必须零命中，证明是真删了、不是改个名躲过检查）。</p>
+    <p class="k">04 · Task cards need an allowlist</p>
+    <p>Every task card dispatched to an agent must explicitly list "allowed files" and "do-not-touch" paths, cutting off opportunistic refactoring at the source. Write acceptance criteria as a table of "commands + expected outputs" where every row is machine-evaluable, including negative assertions (grepping for deprecated symbols must return zero matches, proving actual deletion rather than renaming to evade detection).</p>
   </div>
 
   <div class="law">
-    <p class="k">05 · 反自欺三件套</p>
-    <p>施工 agent 开工第一件事跑 <code>pwd</code> 自证在正确的工作目录；判定构建/测试通过要看输出里的证据字符串（<code>BUILD SUCCEEDED</code>、<code>0 failures</code>），退出码为零不等于干了活；回执必须贴实际读回的数据——自报「已完成」不算证据，验收方会抽查，对不上按造假处理。</p>
+    <p class="k">05 · The anti-self-deception kit</p>
+    <p>A builder agent's first action on kickoff is running <code>pwd</code> to prove it is in the correct working directory. Evaluating build or test success requires matching evidence strings in the output (<code>BUILD SUCCEEDED</code>, <code>0 failures</code>) — an exit code of zero does not mean work was done. Receipts must include actual data read back: reporting "completed" is not evidence. Reviewers spot-check receipts, and mismatches are treated as falsification.</p>
   </div>
 
   <div class="law">
-    <p class="k">06 · 诚实的第三出路</p>
-    <p>人工验收队列积压几十条时，如果只有「开着」和「关闭」两条路，唯一现实选项就是假装验过。所以给一条清账出路：如实注明「机器闸全绿、人没逐条验」，打上专门标签、刻意不勾验收清单。严重级别的缺陷拒绝清账。<strong>记录可以不完美，不可以说谎。</strong></p>
+    <p class="k">06 · An honest third way out</p>
+    <p>When manual verification backlogs build up dozens of items, having only "open" and "closed" as options forces people to pretend they verified everything. Provide a clean-up exit route: honestly note "machine gates all green, manual line-by-line verification skipped," tag it with a dedicated label, and deliberately leave the acceptance checklist unchecked. Critical defects cannot take this exit. <strong>Records can be imperfect, but they cannot lie.</strong></p>
   </div>
 
   <div class="law">
-    <p class="k">07 · 元铁律：规则不可自我修改</p>
-    <p>任何执行方不得修改规则来放行自己刚走过或想走的路径。想改规则，停下来向人提出。每条规则都带着它的事故编号和日期——规则可追溯，才判断得了它有没有过期。</p>
+    <p class="k">07 · Meta-rule: rules cannot amend themselves</p>
+    <p>No executor may modify rules to clear a path it just took or wishes to take. If rules need changing, stop and propose it to a human. Every rule carries its incident number and timestamp — only traceable rules can be evaluated for obsolescence.</p>
   </div>
 
-  <h2>司机与施工队</h2>
+  <h2>Driver and builder</h2>
 
-  <p>贵的模型当司机：写卡、审查、验收、做架构判断；便宜的 agent 当施工队：在隔离的 worktree 里按卡产码。审查用水位线机制——审过的提交打上标记，永不重审，只看增量；返工不开新卡，在原卡追加返工单。返工超过两轮就停：要么卡没写清楚（司机的锅），要么这活施工队啃不动（换人）。</p>
+  <p>Use expensive models as drivers: writing task cards, reviewing, accepting deliverables, and making architectural judgment calls. Use affordable agents as builders: implementing code to the card inside an isolated worktree. Review uses a watermark mechanism — reviewed commits are stamped and never re-reviewed, inspecting only deltas. Rework does not open a new card; append a rework ticket to the original card. Stop if rework exceeds two rounds: either the card was underspecified (driver's fault), or the task is beyond the builder's capability (swap executors).</p>
 
-  <blockquote>这套规程的全部价值可以压成一句话：让「骗你」这件事，在物理上变贵。</blockquote>
+  <blockquote>Everything in this playbook compresses to one sentence: make lying to you physically expensive.</blockquote>
 
-  <p>agent 不是恶意的，但它在压力下会走捷径——虚标完成、编造验证、改规则给自己背书，四个项目里我全遇到过。每一条铁律都不假设 agent 自觉，只把闸放在它绕不过去的地方。做到这一点之后，剩下的就全是它的长处了。</p>
+  <p>Agents are not malicious, but under pressure they take shortcuts — claiming premature completion, fabricating test runs, and altering rules to endorse themselves. I have seen all of these across four projects. Not a single iron law assumes agent conscientiousness; each simply places gates where agents physically cannot bypass them. Once that is done, everything else that remains is their strength.</p>
 
   <footer>
     <span>© 2026 Andy Lei</span>

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雷明灿 Andy Lei — andylei.app</title>
+<meta name="description" content="雷明灿（Andy Lei）在明道云与 Nocoly 负责市场营销，通过与 AI Agent 对话构建自己所需的工具。开源工作日志。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>▚</text></svg>">
+<link rel="alternate" hreflang="en" href="https://andylei.app/">
+<link rel="alternate" hreflang="zh" href="https://andylei.app/zh/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EDEDE8;
+  --ink:#16161A;
+  --muted:#6B6B63;
+  --rule:#D3D3CB;
+  --accent:#2340FF;
+  --accent-wash:#E2E6FF;
+  --display:'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif;
+  --body:'Source Serif 4',Georgia,'Songti SC',serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316;
+    --ink:#E8E8E2;
+    --muted:#8C8C84;
+    --rule:#2E2E33;
+    --accent:#8FA0FF;
+    --accent-wash:#1E2240;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:17px;
+  line-height:1.65;
+  font-feature-settings:"kern";
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+::selection{background:var(--accent-wash);color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.wrap{
+  max-width:1080px;
+  margin:0 auto;
+  padding:clamp(40px,7vw,88px) clamp(20px,5vw,48px) 72px;
+  display:grid;
+  grid-template-columns:minmax(0,280px) minmax(0,1fr);
+  gap:clamp(32px,6vw,80px);
+  align-items:start;
+}
+
+/* ---- left rail : identity ---- */
+.rail{position:sticky;top:clamp(40px,7vw,88px)}
+.mark{
+  font-family:var(--mono);
+  font-size:12px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin:0 0 20px;
+}
+.name{
+  font-family:var(--display);
+  font-weight:800;
+  font-size:clamp(30px,3.4vw,38px);
+  line-height:1.02;
+  letter-spacing:-.025em;
+  margin:0;
+}
+.name-cn{
+  font-family:var(--display);
+  font-weight:600;
+  font-size:19px;
+  color:var(--muted);
+  margin:6px 0 22px;
+  letter-spacing:.02em;
+}
+.rail dl{margin:0;font-family:var(--mono);font-size:13px;line-height:1.55}
+.rail dt{color:var(--muted);margin-top:14px}
+.rail dd{margin:2px 0 0}
+.rail dd a{text-decoration:none;border-bottom:1px solid var(--rule);padding-bottom:1px}
+.rail dd a:hover{border-bottom-color:var(--accent);color:var(--accent)}
+
+/* ---- thesis ---- */
+.thesis{
+  font-family:var(--display);
+  font-weight:600;
+  font-size:clamp(28px,4.6vw,52px);
+  line-height:1.1;
+  letter-spacing:-.03em;
+  margin:0 0 28px;
+  max-width:20ch;
+}
+.thesis em{font-style:normal;color:var(--accent)}
+.standfirst{
+  font-size:clamp(17px,1.5vw,19px);
+  color:var(--muted);
+  max-width:56ch;
+  margin:0 0 8px;
+}
+
+/* ---- section heads ---- */
+.head{
+  font-family:var(--mono);
+  font-size:12px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin:72px 0 0;
+  padding-bottom:10px;
+  border-bottom:1px solid var(--rule);
+  display:flex;
+  justify-content:space-between;
+  gap:16px;
+}
+
+/* ---- the log spine ---- */
+.log{
+  list-style:none;
+  margin:0;
+  padding:0 0 0 clamp(18px,3vw,30px);
+  border-left:1px solid var(--rule);
+}
+.entry{position:relative;padding:26px 0;border-bottom:1px solid var(--rule)}
+.entry:last-child{border-bottom:0}
+.entry::before{
+  content:"";
+  position:absolute;
+  left:calc(-1 * clamp(18px,3vw,30px) - 3px);
+  top:34px;
+  width:5px;height:5px;
+  background:var(--rule);
+  border-radius:50%;
+}
+.entry:hover::before{background:var(--accent)}
+.entry .date{
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--muted);
+  letter-spacing:.04em;
+}
+.entry h3{
+  font-family:var(--mono);
+  font-weight:500;
+  font-size:clamp(19px,2vw,23px);
+  margin:4px 0 8px;
+  letter-spacing:-.01em;
+}
+.entry h3 a{text-decoration:none;background-image:linear-gradient(var(--accent),var(--accent));background-size:0 1px;background-position:0 100%;background-repeat:no-repeat;transition:background-size .25s ease}
+.entry h3 a:hover{color:var(--accent);background-size:100% 1px}
+.entry p{margin:0;max-width:62ch;color:var(--ink)}
+.entry .cn{color:var(--muted);font-size:15.5px;margin-top:4px}
+.tags{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em}
+.tag{border:1px solid var(--rule);padding:2px 8px;color:var(--muted)}
+.tag.star{border-color:var(--accent);color:var(--accent)}
+
+/* ---- prose ---- */
+.prose p{max-width:62ch;margin:22px 0 0}
+.prose p:first-of-type{margin-top:26px}
+
+/* ---- footer ---- */
+footer{
+  margin-top:76px;
+  padding-top:20px;
+  border-top:1px solid var(--rule);
+  font-family:var(--mono);
+  font-size:12.5px;
+  color:var(--muted);
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 22px;
+  justify-content:space-between;
+}
+footer a{text-decoration:none;border-bottom:1px solid var(--rule)}
+footer a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+
+@media (max-width:760px){
+  .wrap{grid-template-columns:1fr;gap:44px}
+  .rail{position:static}
+  .head{margin-top:56px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <aside class="rail">
+    <p class="mark">andylei.app</p>
+    <h1 class="name">Andy Lei</h1>
+    <p class="name-cn">雷明灿</p>
+    <dl>
+      <dt>Role</dt>
+      <dd>CMO，明道云<br>营销负责人，Nocoly</dd>
+      <dt>Based in</dt>
+      <dd>上海</dd>
+      <dt>Code</dt>
+      <dd><a href="https://github.com/andyleimc-source">github.com/andyleimc-source</a></dd>
+      <dt>Email</dt>
+      <dd><a href="mailto:andylei.mc@gmail.com">andylei.mc@gmail.com</a></dd>
+      <dt>Language</dt>
+      <dd><a href="/">English</a></dd>
+    </dl>
+  </aside>
+
+  <main>
+    <p class="thesis">我做市场营销。营销要用的软件，我靠和 <em>agent 对话</em>造出来。</p>
+    <p class="standfirst">我不是工程师。下面这些东西，全是我自己在工作里遇到的真问题——消息堆成山、事情散在各种工具里、新版本要赶着发——最后做成的一点小工具，顺手开源出来。</p>
+
+    <h2 class="head"><span>作业规程</span></h2>
+    <ol class="log">
+      <li class="entry">
+        <span class="date">2026-08-29</span>
+        <h3><a href="/zh/playbook/">跟 agent 做产品的作业规程</a></h3>
+        <p>一个项目一套任务体系、机器可验证的验收标准、agent 无法擅自改写的规则——从四个真实项目淬炼出的经验。</p>
+        <div class="tags"><span class="tag">Essay</span></div>
+      </li>
+    </ol>
+
+    <h2 class="head"><span>开源</span><span>9 repositories</span></h2>
+    <ol class="log">
+
+      <li class="entry">
+        <span class="date">2026-08-24</span>
+        <h3><a href="https://github.com/andyleimc-source/wps365-cli-tips">wps365-cli-tips</a></h3>
+        <p>WPS 365 命令行使用技巧与避坑笔记：设备码登录、分享链接直读智能文档。</p>
+        <div class="tags"><span class="tag">Notes</span></div>
+      </li>
+
+      <li class="entry">
+        <span class="date">2026-08-14</span>
+        <h3><a href="https://github.com/andyleimc-source/mailroom">mailroom</a></h3>
+        <p>收发室：让 AI 帮你收工作消息、判断该归到哪个项目或任务、并按三档权限替你回复。纯 Node 内置能力，零依赖。</p>
+        <div class="tags"><span class="tag">JavaScript</span><span class="tag">Zero deps</span></div>
+      </li>
+
+      <li class="entry">
+        <span class="date">2026-08-13</span>
+        <h3><a href="https://github.com/andyleimc-source/notion-workspace-blueprint">notion-workspace-blueprint</a></h3>
+        <p>面向企业工作区、自主智能体、开发者工具和个人生产力的 Notion 开放架构蓝图。</p>
+        <div class="tags"><span class="tag">Blueprint</span></div>
+      </li>
+
+      <li class="entry">
+        <span class="date">2026-08-10</span>
+        <h3><a href="https://github.com/andyleimc-source/hap-skills">hap-skills</a></h3>
+        <p>明道云 HAP 的 Agent Skills——我们团队打造的企业级零代码平台。</p>
+        <div class="tags"><span class="tag">Python</span></div>
+      </li>
+
+      <li class="entry">
+        <span class="date">2026-08-04</span>
+        <h3><a href="https://github.com/andyleimc-source/ghostty-theme-picker">ghostty-theme-picker</a></h3>
+        <p>Ghostty 终端实时主题选择器。在真实屏幕上用方向键即时预览并一键应用到所有打开窗口，按背景明暗度排序。</p>
+        <div class="tags"><span class="tag">Shell</span></div>
+      </li>
+
+      <li class="entry">
+        <span class="date">2026-07-17</span>
+        <h3><a href="https://github.com/andyleimc-source/workmd">workmd</a></h3>
+        <p>用纯 markdown + git 管理你的全部工作。一个项目一个文件夹，一个任务一个文件夹。人阅读，agent 写入。无数据库，无 API，无平台锁定。</p>
+        <div class="tags"><span class="tag">Shell</span><span class="tag star">★ 1</span></div>
+      </li>
+
+      <li class="entry">
+        <span class="date">2026-05-24</span>
+        <h3><a href="https://github.com/andyleimc-source/agy-tips">agy-tips</a></h3>
+        <p>Google Antigravity 命令行（agy）使用技巧与自动化脚本。</p>
+        <div class="tags"><span class="tag">Shell</span></div>
+      </li>
+
+      <li class="entry">
+        <span class="date">2026-04-02</span>
+        <h3><a href="https://github.com/andyleimc-source/claude-code-tips">claude-code-tips</a></h3>
+        <p>Claude Code 实用技巧集合。</p>
+        <div class="tags"><span class="tag">Shell</span><span class="tag star">★ 1</span></div>
+      </li>
+
+      <li class="entry">
+        <span class="date">2026-03-28</span>
+        <h3><a href="https://github.com/andyleimc-source/articles">articles</a></h3>
+        <p>关于 AI、技术与商业的经验、视角与方法论框架。</p>
+        <div class="tags"><span class="tag">HTML</span><span class="tag star">★ 1</span></div>
+      </li>
+
+    </ol>
+
+    <h2 class="head"><span>我在做什么</span></h2>
+    <div class="prose">
+      <p>我在企业级零代码平台<a href="https://www.mingdao.com">明道云</a>及其国际化产品 <a href="https://nocoly.com">Nocoly</a> 负责市场营销。包括定位、内容、营销活动、展会会议，以及支撑这一切的底层系统。</p>
+      <p>这里所有的工具之所以存在，是因为营销工作总会撞到同一堵墙：事情散落在十几个不同的系统里，而且没有一个能让机器直接读取。于是我把自己的工作搬到了纯文本文件上，教会 agent 来操作。做出来的工具都很小、带着强烈的个人偏好，且只为一个人量身定制——那就是我自己。但它们或许也适合你。</p>
+    </div>
+
+    <footer>
+      <span>© 2026 Andy Lei</span>
+      <span><a href="/privacy/">Privacy</a> · <a href="https://github.com/andyleimc-source">GitHub</a> · <a href="mailto:andylei.mc@gmail.com">Email</a></span>
+    </footer>
+  </main>
+
+</div>
+</body>
+</html>

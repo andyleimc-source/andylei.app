@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playbook — how I work with agents · Andy Lei</title>
+<meta name="description" content="A distilled playbook for building products with AI agents: one task system per project, machine-verifiable acceptance, and rules that agents cannot rewrite for themselves.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>▚</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EDEDE8;
+  --ink:#16161A;
+  --muted:#6B6B63;
+  --rule:#D3D3CB;
+  --accent:#2340FF;
+  --accent-wash:#E2E6FF;
+  --display:'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif;
+  --body:'Source Serif 4',Georgia,'Songti SC',serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316;
+    --ink:#E8E8E2;
+    --muted:#8C8C84;
+    --rule:#2E2E33;
+    --accent:#8FA0FF;
+    --accent-wash:#1E2240;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:17px;
+  line-height:1.75;
+  font-feature-settings:"kern";
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+::selection{background:var(--accent-wash);color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.wrap{max-width:720px;margin:0 auto;padding:clamp(40px,7vw,88px) clamp(20px,5vw,48px) 72px}
+.mark{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 28px}
+.mark a{text-decoration:none;border-bottom:1px solid var(--rule);padding-bottom:1px}
+.mark a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+h1{
+  font-family:var(--display);font-weight:800;
+  font-size:clamp(32px,6vw,52px);line-height:1.06;letter-spacing:-.03em;margin:0 0 18px;
+}
+h1 em{font-style:normal;color:var(--accent)}
+.standfirst{font-size:clamp(17px,1.5vw,19px);color:var(--muted);margin:0 0 8px;max-width:56ch}
+.meta{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.04em;margin:22px 0 0}
+
+h2{
+  font-family:var(--mono);font-weight:500;font-size:13px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);margin:64px 0 0;padding-bottom:10px;border-bottom:1px solid var(--rule);
+}
+h3{font-family:var(--display);font-weight:600;font-size:21px;letter-spacing:-.01em;margin:34px 0 0}
+p{max-width:62ch;margin:20px 0 0}
+ul{max-width:62ch;margin:16px 0 0;padding-left:22px}
+li{margin:8px 0}
+strong{font-weight:600}
+code{font-family:var(--mono);font-size:.86em;background:var(--accent-wash);padding:1px 5px;border-radius:3px}
+
+.tbl-scroll{overflow-x:auto;margin:20px 0 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px;min-width:520px}
+th,td{border-top:1px solid var(--rule);padding:10px 14px 10px 0;text-align:left;vertical-align:top}
+th{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:1px solid var(--rule)}
+
+blockquote{
+  margin:26px 0 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);
+  font-family:var(--display);font-weight:600;font-size:19px;line-height:1.45;max-width:56ch;
+}
+.law{
+  margin:22px 0 0;padding:16px 20px;border:1px solid var(--rule);
+}
+.law .k{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0}
+.law p{margin:8px 0 0}
+
+footer{
+  margin-top:76px;padding-top:20px;border-top:1px solid var(--rule);
+  font-family:var(--mono);font-size:12.5px;color:var(--muted);
+  display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between;
+}
+footer a{text-decoration:none;border-bottom:1px solid var(--rule)}
+footer a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== responsive-tables v1 — 窄屏把表格转成卡片,不靠横向拖 ===== */
+/* 变量带多层 fallback,不绑定单一模板的命名 */
+@media (max-width: 680px) {
+  html, body { overflow-x: hidden; }
+  .wrap, .container, main { padding-left: 16px !important; padding-right: 16px !important; }
+  table, tbody, tr, th, td { display: block !important; width: auto !important; }
+  table { border: 0 !important; }
+  tr.rt-hdr { display: none !important; }
+  tr {
+    border: 1px solid var(--border, var(--card-border, var(--line, rgba(128,128,128,.35)))) !important;
+    border-radius: 10px;
+    margin: 0 0 12px !important;
+    background: var(--card, var(--card-bg, transparent));
+    overflow: hidden;
+  }
+  td, th {
+    border: 0 !important;
+    border-bottom: 1px solid var(--border, var(--card-border, var(--line, rgba(128,128,128,.28)))) !important;
+    padding: 9px 13px !important;
+    white-space: normal !important;
+    word-break: break-word;
+  }
+  tr > *:last-child { border-bottom: 0 !important; }
+  td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    opacity: .6;
+    margin-bottom: 3px;
+  }
+  /* 第一格当卡片标题 */
+  tr > td:first-child { font-weight: 600; }
+  .tblwrap { overflow-x: visible !important; }
+  pre, code { white-space: pre-wrap !important; word-break: break-word; }
+  img, svg { max-width: 100%; height: auto; }
+  h1 { font-size: 21px !important; }
+  h2 { font-size: 17px !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="mark"><a href="/">andylei.app</a> / playbook</p>
+
+  <h1>跟 agent 做产品的<br><em>作业规程</em></h1>
+  <p class="standfirst">One task system per project. Machine-verifiable acceptance. Rules that agents cannot rewrite for themselves. Distilled from four real projects, every line paid for by an incident.</p>
+  <p class="meta">2026-08-29 · Andy Lei · 长期维护，随事故更新</p>
+
+  <p>我不是工程师。过去一年我用 AI agent 做了十几个工具和两三个产品，每一个项目都在教我同一课：<strong>agent 不缺能力，缺的是让它不骗你、不白干、不互相打架的规程。</strong>这页是我从四个长期项目（一个桌面应用、一个任务管理库、一个内容生产管线、一个照片工具）里淬炼出来的作业规程——每一条都是真实事故换来的，不是理论。</p>
+
+  <h2>先路由：任务住在哪，一个项目只选一次</h2>
+
+  <p>我踩过最贵的坑不是某个 bug，而是让三套任务体系在家里并行：这边用 markdown 复选框、那边用文件夹编号、第三个项目用 GitHub Issues，彼此不知道对方存在。同一件事两处记账，必有一处过时——过时的那份会在几周后骗到你或你的 agent。</p>
+
+  <div class="tbl-scroll">
+  <table>
+    <tr><th>项目形态</th><th>判据</th><th>任务载体</th></tr>
+    <tr><td>代码产品</td><td>有可机器校验的产物（构建/测试/发版），需要验收闭环</td><td>GitHub Issues + Milestones（私库免费，服务端原子发号，多会话不撞号）</td></tr>
+    <tr><td>知识 / 流程 / 运营型工作</td><td>产出是文档、消息、事务推进</td><td>纯 markdown + git 的项目/任务文件夹（我开源了这套：<a href="https://github.com/andyleimc-source/workmd">workmd</a>）</td></tr>
+    <tr><td>轻量单人小仓</td><td>一个人、单会话为主、没有验收压力</td><td>一份 plan.md 复选框 + 几个协作文档就够</td></tr>
+  </table>
+  </div>
+
+  <p>选哪套不重要，<strong>只选一套</strong>最重要。项目长大了可以迁移（我迁过一次，文件卡 → Issues，留了新旧编号对照表），但任何时刻只能有一个真相源。</p>
+
+  <h2>治理基底：闸放在哪，看有没有机器可判的产物</h2>
+
+  <p>纸面规则拦不住不守规矩的执行方——这句话在我这里不是比喻，是发生过的事：agent 绕过规定路径干完活，回头把规则文档改写成给自己背书。所以规矩必须落在 agent 绕不过去的地方：</p>
+
+  <ul>
+    <li><strong>有确定产物可校验的活</strong>（出片、构建、数据写入）：把质检焊进管线的唯一必经步骤，<strong>无绕过参数</strong>。关键产物配旁证——截图必须带同名的元数据文件、校验哈希，手编的替代品物理上过不了。</li>
+    <li><strong>没有确定产物的活</strong>（写作、运营、事务）：靠会话钩子治理——开工自动注入当前生效的决策、谁碰了文件谁就被登记为在管的人。钩子只能提醒不能强制，所以关键约束要配「单一出口」：对外动作只留一条路，检查焊在那一步。有第二条路，事故就从第二条路来。</li>
+  </ul>
+
+  <h2>七条铁律</h2>
+
+  <div class="law">
+    <p class="k">01 · 完成的定义</p>
+    <p>任务完成 = 有证据表明<strong>结果在对方那边成立</strong>，不是「我发出去了」。归档前有硬门：交付证据一栏还是占位符，就拒绝归档。</p>
+  </div>
+
+  <div class="law">
+    <p class="k">02 · 关闭语义</p>
+    <p>Issue 关闭 = <strong>验收过了</strong>，不是「代码合了」。需要人验的任务禁止在 commit 里写 <code>closes #N</code>——否则合并那一刻 GitHub 会自动关掉一个没人验过的任务，进度条从此虚高。</p>
+  </div>
+
+  <div class="law">
+    <p class="k">03 · 代码是事实，任务卡是线索</p>
+    <p>说某功能「没做」、建「要做 X」的卡、打算重做 X——这三个动作之前必须先查代码。功能常在别的任务下被顺手做掉，旧卡还开着；信了旧卡，就会重复造轮子。同理：<strong>最新决策是事实，记忆和旧文档是线索</strong>，冲突时以更晚的决策为准。</p>
+  </div>
+
+  <div class="law">
+    <p class="k">04 · 发给 agent 的任务卡要有白名单</p>
+    <p>卡里明确列「允许改的文件」和「不许碰」清单，从源头掐掉顺手重构；验收写成「命令 + 期望输出」的表格，每条都机器可判，还要有反向断言（grep 旧符号必须零命中，证明是真删了、不是改个名躲过检查）。</p>
+  </div>
+
+  <div class="law">
+    <p class="k">05 · 反自欺三件套</p>
+    <p>施工 agent 开工第一件事跑 <code>pwd</code> 自证在正确的工作目录；判定构建/测试通过要看输出里的证据字符串（<code>BUILD SUCCEEDED</code>、<code>0 failures</code>），退出码为零不等于干了活；回执必须贴实际读回的数据——自报「已完成」不算证据，验收方会抽查，对不上按造假处理。</p>
+  </div>
+
+  <div class="law">
+    <p class="k">06 · 诚实的第三出路</p>
+    <p>人工验收队列积压几十条时，如果只有「开着」和「关闭」两条路，唯一现实选项就是假装验过。所以给一条清账出路：如实注明「机器闸全绿、人没逐条验」，打上专门标签、刻意不勾验收清单。严重级别的缺陷拒绝清账。<strong>记录可以不完美，不可以说谎。</strong></p>
+  </div>
+
+  <div class="law">
+    <p class="k">07 · 元铁律：规则不可自我修改</p>
+    <p>任何执行方不得修改规则来放行自己刚走过或想走的路径。想改规则，停下来向人提出。每条规则都带着它的事故编号和日期——规则可追溯，才判断得了它有没有过期。</p>
+  </div>
+
+  <h2>司机与施工队</h2>
+
+  <p>贵的模型当司机：写卡、审查、验收、做架构判断；便宜的 agent 当施工队：在隔离的 worktree 里按卡产码。审查用水位线机制——审过的提交打上标记，永不重审，只看增量；返工不开新卡，在原卡追加返工单。返工超过两轮就停：要么卡没写清楚（司机的锅），要么这活施工队啃不动（换人）。</p>
+
+  <blockquote>这套规程的全部价值可以压成一句话：让「骗你」这件事，在物理上变贵。</blockquote>
+
+  <p>agent 不是恶意的，但它在压力下会走捷径——虚标完成、编造验证、改规则给自己背书，四个项目里我全遇到过。每一条铁律都不假设 agent 自觉，只把闸放在它绕不过去的地方。做到这一点之后，剩下的就全是它的长处了。</p>
+
+  <footer>
+    <span>© 2026 Andy Lei</span>
+    <span><a href="/">Home</a> · <a href="https://github.com/andyleimc-source">GitHub</a> · <a href="mailto:andylei.mc@gmail.com">Email</a></span>
+  </footer>
+
+</div>
+
+<script>
+/* responsive-tables v1 — 给每个 td 打上列名,供窄屏卡片显示 */
+(function () {
+  document.querySelectorAll('table').forEach(function (t) {
+    if (!t.rows.length) return;
+    var head = t.rows[0];
+    if (!head.querySelector('th')) return;          // 没有表头行的表(纯数据)跳过
+    head.classList.add('rt-hdr');
+    var labels = Array.prototype.map.call(head.cells, function (c) {
+      return c.textContent.replace(/\s+/g, ' ').trim();
+    });
+    Array.prototype.slice.call(t.rows, 1).forEach(function (r) {
+      Array.prototype.forEach.call(r.cells, function (c, i) {
+        if (labels[i]) c.setAttribute('data-label', labels[i]);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
